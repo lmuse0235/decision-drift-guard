@@ -1,0 +1,84 @@
+# Decision Drift Guard — Atlassian Codegeist 2026
+# Category: Apps for Software Teams. Bonus target: Best app with Atlassian MCP.
+#
+# IMPORTANT: `app.id` below is a placeholder. After registering the app with
+# your own Atlassian developer account (`forge register`), the CLI writes the
+# real app id here. Do not submit with the placeholder.
+modules:
+  jira:issuePanel:
+    - key: decision-drift-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Decision Drift Guard
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:mcp:
+    - key: decision-drift-mcp
+      name: Decision Drift MCP
+      tools:
+        - check-decision-drift
+        - get-release-readiness
+  action:
+    - key: check-decision-drift
+      name: Check decision drift
+      function: check-drift-fn
+      actionVerb: GET
+      description: >
+        Checks a Jira issue against its linked Confluence decision docs and
+        reports drift: stale decisions, missing criteria, scope mismatch,
+        numeric contradictions, blockers, and a 0-100 readiness score.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PROJ-123.
+    - key: get-release-readiness
+      name: Get release readiness
+      function: readiness-fn
+      actionVerb: GET
+      description: >
+        Returns a short release-readiness verdict for a Jira issue based on
+        decision-drift analysis: score, grade, verdict, and the top blocking
+        findings. Use this for quick go/no-go questions about an issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PROJ-123.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: check-drift-fn
+      handler: mcp.checkDecisionDrift
+    - key: readiness-fn
+      handler: mcp.getReleaseReadiness
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - read:issue.remote-link:jira
+    - read:page:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: driftgrd
+    description: Detect Jira-Confluence decision drift and release readiness risks
+    keywords:
+      - decision-drift
+      - release
+      - jira
+      - confluence
+  id: ari:cloud:ecosystem::app/2b02812d-c5a6-4d34-9f96-97d3029d6a21
